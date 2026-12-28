@@ -1,0 +1,7 @@
+*.exe
+*.ico
+*.zip
+preview[0-9]*.png
+.vs/
+bin/
+obj/
