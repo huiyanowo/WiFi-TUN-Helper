@@ -1,0 +1,28 @@
+name: Publish v3.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'huiyanowo/WiFi-TUN-Helper' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Windows package
+        working-directory: dist
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          unzip -t WiFi-TUN-Helper-v3.0.0-win-x64.zip
+      - name: Publish release with disclaimer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v3.0.0 dist/WiFi-TUN-Helper-v3.0.0-win-x64.zip dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Wi-Fi TUN 助手 3.0 · Windows x64" --notes-file RELEASE.md
